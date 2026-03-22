@@ -1,0 +1,36 @@
+@model GestionCandidatures.Models.Candidature
+
+@{
+    ViewData["Title"] = "Modifier candidature";
+}
+
+<h2>Modifier candidature</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="DateCandidature" />
+    <div class="mb-3">
+        <label asp-for="CandidatId" class="form-label">Candidat</label>
+        <select asp-for="CandidatId" class="form-select"
+                asp-items="ViewBag.Candidats">
+            <option value="">-- Choisir un candidat --</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="OffreId" class="form-label">Offre</label>
+        <select asp-for="OffreId" class="form-select"
+                asp-items="ViewBag.Offres">
+            <option value="">-- Choisir une offre --</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Statut" class="form-label"></label>
+        <select asp-for="Statut" class="form-select">
+            <option value="En attente">En attente</option>
+            <option value="Acceptée">Acceptée</option>
+            <option value="Refusée">Refusée</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

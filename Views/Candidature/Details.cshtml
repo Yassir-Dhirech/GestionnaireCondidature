@@ -1,0 +1,21 @@
+@model GestionCandidatures.Models.Candidature
+
+@{
+    ViewData["Title"] = "Détails candidature";
+}
+
+<h2>Détails de la candidature</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Candidat</dt>
+    <dd class="col-sm-9">@Model.Candidat?.Prenom @Model.Candidat?.Nom</dd>
+    <dt class="col-sm-3">Offre</dt>
+    <dd class="col-sm-9">@Model.Offre?.Titre</dd>
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.DateCandidature.ToShortDateString()</dd>
+    <dt class="col-sm-3">Statut</dt>
+    <dd class="col-sm-9">@Model.Statut</dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">Retour</a>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>

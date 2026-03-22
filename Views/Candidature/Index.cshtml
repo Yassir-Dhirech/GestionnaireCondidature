@@ -1,0 +1,36 @@
+@model IEnumerable<GestionCandidatures.Models.Candidature>
+
+@{
+    ViewData["Title"] = "Liste des candidatures";
+}
+
+<h2>Liste des candidatures</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">+ Nouvelle candidature</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+    <tr>
+        <th>Candidat</th>
+        <th>Offre</th>
+        <th>Date</th>
+        <th>Statut</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Candidat?.Nom @c.Candidat?.Prenom</td>
+            <td>@c.Offre?.Titre</td>
+            <td>@c.DateCandidature.ToShortDateString()</td>
+            <td>@c.Statut</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-info btn-sm">Détails</a>
+                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-warning btn-sm">Modifier</a>
+                <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-danger btn-sm">Supprimer</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

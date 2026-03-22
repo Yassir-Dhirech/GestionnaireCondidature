@@ -1,0 +1,33 @@
+@model GestionCandidatures.Models.Candidat
+
+@{
+    ViewData["Title"] = "Modifier candidat";
+}
+
+<h2>Modifier candidat</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Nom" class="form-label"></label>
+        <input asp-for="Nom" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Prenom" class="form-label"></label>
+        <input asp-for="Prenom" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Telephone" class="form-label"></label>
+        <input asp-for="Telephone" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="CV" class="form-label">CV (lien ou description)</label>
+        <textarea asp-for="CV" class="form-control" rows="3"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

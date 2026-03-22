@@ -1,0 +1,31 @@
+@model GestionCandidatures.Models.Offre
+
+@{
+    ViewData["Title"] = "Nouvelle offre";
+}
+
+<h2>Nouvelle offre</h2>
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label asp-for="Titre" class="form-label"></label>
+        <input asp-for="Titre" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Localisation" class="form-label"></label>
+        <input asp-for="Localisation" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Statut" class="form-label"></label>
+        <select asp-for="Statut" class="form-select">
+            <option value="Ouverte">Ouverte</option>
+            <option value="Fermée">Fermée</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

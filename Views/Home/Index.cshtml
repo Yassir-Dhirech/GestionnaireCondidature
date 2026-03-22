@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="mb-4">
+    <h2>Tableau de bord</h2>
+    <p style="color:#7a8fa6; font-size:14px;">Vue d'ensemble de l'application</p>
+</div>
+
+<!-- Cartes statistiques -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3" style="border-left: 4px solid #2563a8;">
+            <div style="font-size:12px; color:#7a8fa6;">Total Candidats</div>
+            <div style="font-size:28px; font-weight:600; color:#1a2e4a;">@ViewBag.NbCandidats</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3" style="border-left: 4px solid #34c97a;">
+            <div style="font-size:12px; color:#7a8fa6;">Offres ouvertes</div>
+            <div style="font-size:28px; font-weight:600; color:#1a2e4a;">@ViewBag.NbOffres</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3" style="border-left: 4px solid #f59e0b;">
+            <div style="font-size:12px; color:#7a8fa6;">Candidatures</div>
+            <div style="font-size:28px; font-weight:600; color:#1a2e4a;">@ViewBag.NbCandidatures</div>
+        </div>
+    </div>
+</div>
+
+<!-- Accès rapide -->
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-3 text-center">
+            <div style="font-size:32px;">👤</div>
+            <div style="font-weight:600; margin:8px 0; color:#1a2e4a;">Candidats</div>
+            <a asp-controller="Candidat" asp-action="Index" class="btn btn-primary btn-sm w-100">Gérer</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center">
+            <div style="font-size:32px;">💼</div>
+            <div style="font-weight:600; margin:8px 0; color:#1a2e4a;">Offres</div>
+            <a asp-controller="Offre" asp-action="Index" class="btn btn-primary btn-sm w-100">Gérer</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center">
+            <div style="font-size:32px;">📋</div>
+            <div style="font-weight:600; margin:8px 0; color:#1a2e4a;">Candidatures</div>
+            <a asp-controller="Candidature" asp-action="Index" class="btn btn-primary btn-sm w-100">Gérer</a>
+        </div>
+    </div>
+</div>

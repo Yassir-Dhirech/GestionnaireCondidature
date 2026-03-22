@@ -1,0 +1,15 @@
+@model GestionCandidatures.Models.Candidat
+
+@{
+    ViewData["Title"] = "Supprimer candidat";
+}
+
+<h2>Confirmer la suppression</h2>
+
+<p>Êtes-vous sûr de vouloir supprimer le candidat <strong>@Model.Prenom @Model.Nom</strong> ?</p>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Confirmer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

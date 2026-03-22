@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] - GestionCandidatures</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/GestionCandidatures.styles.css" asp-append-version="true"/>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+    <div class="topbar-brand">🗂 GestionCandidatures</div>
+    <div class="topbar-right">Administrateur</div>
+</header>
+
+<!-- LAYOUT PRINCIPAL -->
+<div class="app-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-section">Menu</div>
+        <a class="sidebar-item" asp-controller="Home" asp-action="Index">
+            <span class="sidebar-dot"></span> Accueil
+        </a>
+        <a class="sidebar-item" asp-controller="Candidat" asp-action="Index">
+            <span class="sidebar-dot green"></span> Candidats
+        </a>
+        <a class="sidebar-item" asp-controller="Offre" asp-action="Index">
+            <span class="sidebar-dot orange"></span> Offres
+        </a>
+        <a class="sidebar-item" asp-controller="Candidature" asp-action="Index">
+            <span class="sidebar-dot blue"></span> Candidatures
+        </a>
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+    &copy; 2026 - Gestion des Candidatures
+</footer>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

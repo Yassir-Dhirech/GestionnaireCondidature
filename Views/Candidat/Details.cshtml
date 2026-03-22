@@ -1,0 +1,44 @@
+@model GestionCandidatures.Models.Candidat
+
+@{
+    ViewData["Title"] = "Détails candidat";
+}
+
+<h2>Détails du candidat</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Nom</dt>
+    <dd class="col-sm-9">@Model.Nom</dd>
+    <dt class="col-sm-3">Prénom</dt>
+    <dd class="col-sm-9">@Model.Prenom</dd>
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Téléphone</dt>
+    <dd class="col-sm-9">@Model.Telephone</dd>
+    <dt class="col-sm-3">CV</dt>
+    <dd class="col-sm-9">@Model.CV</dd>
+</dl>
+
+<h4 class="mt-4">Candidatures soumises</h4>
+<table class="table table-bordered">
+    <thead class="table-dark">
+    <tr>
+        <th>Offre</th>
+        <th>Date</th>
+        <th>Statut</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model.Candidatures)
+    {
+        <tr>
+            <td>@c.Offre?.Titre</td>
+            <td>@c.DateCandidature.ToShortDateString()</td>
+            <td>@c.Statut</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Retour</a>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>

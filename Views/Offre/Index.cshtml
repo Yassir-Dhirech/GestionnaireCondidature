@@ -1,0 +1,36 @@
+@model IEnumerable<GestionCandidatures.Models.Offre>
+
+@{
+    ViewData["Title"] = "Liste des offres";
+}
+
+<h2>Liste des offres</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">+ Nouvelle offre</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+    <tr>
+        <th>Titre</th>
+        <th>Localisation</th>
+        <th>Date publication</th>
+        <th>Statut</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var offre in Model)
+    {
+        <tr>
+            <td>@offre.Titre</td>
+            <td>@offre.Localisation</td>
+            <td>@offre.DatePublication.ToShortDateString()</td>
+            <td>@offre.Statut</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@offre.Id" class="btn btn-info btn-sm">Détails</a>
+                <a asp-action="Edit" asp-route-id="@offre.Id" class="btn btn-warning btn-sm">Modifier</a>
+                <a asp-action="Delete" asp-route-id="@offre.Id" class="btn btn-danger btn-sm">Supprimer</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
