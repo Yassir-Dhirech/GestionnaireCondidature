@@ -1,4 +1,5 @@
 using GestionCandidatures.Data;
+using GestionCandidatures.Extensions;
 using GestionCandidatures.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,8 +18,9 @@ public class CandidatController : Controller
     }
 
     // Liste
-    public async Task<IActionResult> Index(string? search)
+    public async Task<IActionResult> Index(string? search, int page = 1)
     {
+        const int pageSize = 10;
         var query = _context.Candidats.AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -35,11 +37,26 @@ public class CandidatController : Controller
 
         ViewBag.Search = search;
 
+        var totalItems = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
         var candidats = await query
             .OrderBy(c => c.Nom)
             .ThenBy(c => c.Prenom)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
-        return View(candidats);
+
+        var model = new PagedListViewModel<Candidat>
+        {
+            Items = candidats,
+            Page = page,
+            PageSize = pageSize,
+            TotalItems = totalItems
+        };
+
+        return View(model);
     }
 
     // Détail
@@ -78,6 +95,7 @@ public class CandidatController : Controller
             candidat.CV = await SaveCvAsync(cvFile!);
             _context.Candidats.Add(candidat);
             await _context.SaveChangesAsync();
+            this.SetToastSuccess("Candidat cree avec succes.");
             return RedirectToAction(nameof(Index));
         }
         return View(candidat);
@@ -127,6 +145,7 @@ public class CandidatController : Controller
             }
 
             await _context.SaveChangesAsync();
+            this.SetToastSuccess("Candidat modifie avec succes.");
             return RedirectToAction(nameof(Index));
         }
 
@@ -153,6 +172,11 @@ public class CandidatController : Controller
             DeleteCvIfExists(candidat.CV);
             _context.Candidats.Remove(candidat);
             await _context.SaveChangesAsync();
+            this.SetToastSuccess("Candidat supprime avec succes.");
+        }
+        else
+        {
+            this.SetToastWarning("Candidat introuvable.");
         }
         return RedirectToAction(nameof(Index));
     }

@@ -1,4 +1,5 @@
 using GestionCandidatures.Data;
+using GestionCandidatures.Extensions;
 using GestionCandidatures.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -16,8 +17,9 @@ public class CandidatureController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index(string? search, string? statut)
+    public async Task<IActionResult> Index(string? search, string? statut, int page = 1)
     {
+        const int pageSize = 10;
         var query = _context.Candidatures
             .Include(c => c.Candidat)
             .Include(c => c.Offre)
@@ -47,10 +49,25 @@ public class CandidatureController : Controller
             .OrderBy(s => s)
             .ToListAsync();
 
+        var totalItems = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
         var candidatures = await query
             .OrderByDescending(c => c.DateCandidature)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
-        return View(candidatures);
+
+        var model = new PagedListViewModel<Candidature>
+        {
+            Items = candidatures,
+            Page = page,
+            PageSize = pageSize,
+            TotalItems = totalItems
+        };
+
+        return View(model);
     }
 
     public async Task<IActionResult> Details(int id)
@@ -93,6 +110,7 @@ public class CandidatureController : Controller
             });
             await _context.SaveChangesAsync();
 
+            this.SetToastSuccess("Candidature creee avec succes.");
             return RedirectToAction(nameof(Index));
         }
         ViewBag.Candidats = new SelectList(_context.Candidats, "Id", "Nom");
@@ -140,6 +158,7 @@ public class CandidatureController : Controller
                 await _context.SaveChangesAsync();
             }
 
+            this.SetToastSuccess("Candidature modifiee avec succes.");
             return RedirectToAction(nameof(Index));
         }
         ViewBag.Candidats = new SelectList(_context.Candidats, "Id", "Nom");
@@ -175,6 +194,11 @@ public class CandidatureController : Controller
 
             _context.Candidatures.Remove(candidature);
             await _context.SaveChangesAsync();
+            this.SetToastSuccess("Candidature supprimee avec succes.");
+        }
+        else
+        {
+            this.SetToastWarning("Candidature introuvable.");
         }
         return RedirectToAction(nameof(Index));
     }

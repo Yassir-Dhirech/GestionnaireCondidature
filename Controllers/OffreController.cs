@@ -1,4 +1,5 @@
 using GestionCandidatures.Data;
+using GestionCandidatures.Extensions;
 using GestionCandidatures.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,8 +15,9 @@ public class OffreController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index(string? search, string? statut)
+    public async Task<IActionResult> Index(string? search, string? statut, int page = 1)
     {
+        const int pageSize = 10;
         var query = _context.Offres.AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -40,10 +42,25 @@ public class OffreController : Controller
             .OrderBy(s => s)
             .ToListAsync();
 
+        var totalItems = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
         var offres = await query
             .OrderByDescending(o => o.DatePublication)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
-        return View(offres);
+
+        var model = new PagedListViewModel<Offre>
+        {
+            Items = offres,
+            Page = page,
+            PageSize = pageSize,
+            TotalItems = totalItems
+        };
+
+        return View(model);
     }
 
     public async Task<IActionResult> Details(int id)
@@ -69,6 +86,7 @@ public class OffreController : Controller
         {
             _context.Offres.Add(offre);
             await _context.SaveChangesAsync();
+            this.SetToastSuccess("Offre creee avec succes.");
             return RedirectToAction(nameof(Index));
         }
         return View(offre);
@@ -90,6 +108,7 @@ public class OffreController : Controller
         {
             _context.Offres.Update(offre);
             await _context.SaveChangesAsync();
+            this.SetToastSuccess("Offre modifiee avec succes.");
             return RedirectToAction(nameof(Index));
         }
         return View(offre);
@@ -111,6 +130,11 @@ public class OffreController : Controller
         {
             _context.Offres.Remove(offre);
             await _context.SaveChangesAsync();
+            this.SetToastSuccess("Offre supprimee avec succes.");
+        }
+        else
+        {
+            this.SetToastWarning("Offre introuvable.");
         }
         return RedirectToAction(nameof(Index));
     }

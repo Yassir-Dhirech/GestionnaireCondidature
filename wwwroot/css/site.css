@@ -187,19 +187,16 @@ body {
   color: #111827;
 }
 
-.chart-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px;
-  min-height: 320px;
+.app-toast-container {
+  top: 62px;
+  z-index: 1100;
 }
 
-.chart-title {
-  margin: 0 0 12px;
-  font-size: 1rem;
-  color: #111827;
+.toast-icon {
+  width: 16px;
+  height: 16px;
 }
+
 
 .app-footer {
   background: var(--surface);

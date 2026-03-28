@@ -1,4 +1,4 @@
-@model IEnumerable<GestionCandidatures.Models.Candidat>
+@model GestionCandidatures.Models.PagedListViewModel<GestionCandidatures.Models.Candidat>
 
 @{
     ViewData["Title"] = "Liste des candidats";
@@ -27,7 +27,7 @@
     </tr>
     </thead>
     <tbody>
-    @foreach (var candidat in Model)
+    @foreach (var candidat in Model.Items)
     {
         <tr>
             <td>@candidat.Nom</td>
@@ -51,9 +51,96 @@
             <td>
                 <a asp-action="Details" asp-route-id="@candidat.Id" class="btn btn-info btn-sm">Détails</a>
                 <a asp-action="Edit" asp-route-id="@candidat.Id" class="btn btn-warning btn-sm">Modifier</a>
-                <a asp-action="Delete" asp-route-id="@candidat.Id" class="btn btn-danger btn-sm">Supprimer</a>
+                <button type="button"
+                        class="btn btn-danger btn-sm js-delete-candidat"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteCandidatModal"
+                        data-id="@candidat.Id"
+                        data-name="@($"{candidat.Prenom} {candidat.Nom}".Trim())">
+                    Supprimer
+                </button>
             </td>
         </tr>
     }
     </tbody>
 </table>
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <span class="text-muted">Page @Model.Page sur @Model.TotalPages (@Model.TotalItems element(s))</span>
+    <nav aria-label="Pagination candidats">
+        <ul class="pagination mb-0">
+            <li class="page-item @(Model.HasPreviousPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-page="@(Model.Page - 1)">Precedent</a>
+            </li>
+
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                var pageNumber = i;
+                <li class="page-item @(pageNumber == Model.Page ? "active" : string.Empty)">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+
+            <li class="page-item @(Model.HasNextPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-page="@(Model.Page + 1)">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<div class="modal fade" id="deleteCandidatModal" tabindex="-1" aria-labelledby="deleteCandidatModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteCandidatModalLabel">Confirmer la suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Voulez-vous vraiment supprimer le candidat <strong id="deleteCandidatName">-</strong> ?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form asp-action="Delete" method="post" id="deleteCandidatForm" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteCandidatId" value="" />
+                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const deleteButtons = document.querySelectorAll('.js-delete-candidat');
+            const candidatIdInput = document.getElementById('deleteCandidatId');
+            const candidatNameNode = document.getElementById('deleteCandidatName');
+
+            deleteButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const id = button.getAttribute('data-id');
+                    const name = button.getAttribute('data-name') || 'ce candidat';
+
+                    if (candidatIdInput) {
+                        candidatIdInput.value = id || '';
+                    }
+
+                    if (candidatNameNode) {
+                        candidatNameNode.textContent = name;
+                    }
+                });
+            });
+        });
+    </script>
+}
+

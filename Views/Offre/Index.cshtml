@@ -1,4 +1,4 @@
-@model IEnumerable<GestionCandidatures.Models.Offre>
+@model GestionCandidatures.Models.PagedListViewModel<GestionCandidatures.Models.Offre>
 
 @{
     ViewData["Title"] = "Liste des offres";
@@ -40,7 +40,7 @@
     </tr>
     </thead>
     <tbody>
-    @foreach (var offre in Model)
+    @foreach (var offre in Model.Items)
     {
         <tr>
             <td>@offre.Titre</td>
@@ -50,9 +50,99 @@
             <td>
                 <a asp-action="Details" asp-route-id="@offre.Id" class="btn btn-info btn-sm">Détails</a>
                 <a asp-action="Edit" asp-route-id="@offre.Id" class="btn btn-warning btn-sm">Modifier</a>
-                <a asp-action="Delete" asp-route-id="@offre.Id" class="btn btn-danger btn-sm">Supprimer</a>
+                <button type="button"
+                        class="btn btn-danger btn-sm js-delete-offre"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteOffreModal"
+                        data-id="@offre.Id"
+                        data-title="@offre.Titre">
+                    Supprimer
+                </button>
             </td>
         </tr>
     }
     </tbody>
 </table>
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <span class="text-muted">Page @Model.Page sur @Model.TotalPages (@Model.TotalItems element(s))</span>
+    <nav aria-label="Pagination offres">
+        <ul class="pagination mb-0">
+            <li class="page-item @(Model.HasPreviousPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-statut="@ViewBag.Statut"
+                   asp-route-page="@(Model.Page - 1)">Precedent</a>
+            </li>
+
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                var pageNumber = i;
+                <li class="page-item @(pageNumber == Model.Page ? "active" : string.Empty)">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-statut="@ViewBag.Statut"
+                       asp-route-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+
+            <li class="page-item @(Model.HasNextPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-statut="@ViewBag.Statut"
+                   asp-route-page="@(Model.Page + 1)">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<div class="modal fade" id="deleteOffreModal" tabindex="-1" aria-labelledby="deleteOffreModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteOffreModalLabel">Confirmer la suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Voulez-vous vraiment supprimer l'offre <strong id="deleteOffreTitle">-</strong> ?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form asp-action="Delete" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteOffreId" value="" />
+                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const deleteButtons = document.querySelectorAll('.js-delete-offre');
+            const offreIdInput = document.getElementById('deleteOffreId');
+            const offreTitleNode = document.getElementById('deleteOffreTitle');
+
+            deleteButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const id = button.getAttribute('data-id');
+                    const title = button.getAttribute('data-title') || 'cette offre';
+
+                    if (offreIdInput) {
+                        offreIdInput.value = id || '';
+                    }
+
+                    if (offreTitleNode) {
+                        offreTitleNode.textContent = title;
+                    }
+                });
+            });
+        });
+    </script>
+}
+
