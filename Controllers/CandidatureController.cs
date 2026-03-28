@@ -3,6 +3,7 @@ using GestionCandidatures.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
 
 namespace GestionCandidatures.Controllers;
 
@@ -15,11 +16,39 @@ public class CandidatureController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search, string? statut)
     {
-        var candidatures = await _context.Candidatures
+        var query = _context.Candidatures
             .Include(c => c.Candidat)
             .Include(c => c.Offre)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(c =>
+                (c.Candidat != null && (
+                    c.Candidat.Nom.Contains(term) ||
+                    c.Candidat.Prenom.Contains(term) ||
+                    c.Candidat.Email.Contains(term))) ||
+                (c.Offre != null && c.Offre.Titre.Contains(term)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(statut))
+        {
+            query = query.Where(c => c.Statut == statut);
+        }
+
+        ViewBag.Search = search;
+        ViewBag.Statut = statut;
+        ViewBag.Statuts = await _context.Candidatures
+            .Select(c => c.Statut)
+            .Distinct()
+            .OrderBy(s => s)
+            .ToListAsync();
+
+        var candidatures = await query
+            .OrderByDescending(c => c.DateCandidature)
             .ToListAsync();
         return View(candidatures);
     }
@@ -29,8 +58,14 @@ public class CandidatureController : Controller
         var candidature = await _context.Candidatures
             .Include(c => c.Candidat)
             .Include(c => c.Offre)
+            .Include(c => c.Historiques)
             .FirstOrDefaultAsync(c => c.Id == id);
         if (candidature == null) return NotFound();
+
+        candidature.Historiques = candidature.Historiques
+            .OrderByDescending(h => h.DateChangement)
+            .ToList();
+
         return View(candidature);
     }
 
@@ -49,6 +84,15 @@ public class CandidatureController : Controller
         {
             _context.Candidatures.Add(candidature);
             await _context.SaveChangesAsync();
+
+            _context.CandidatureHistoriques.Add(new CandidatureHistorique
+            {
+                CandidatureId = candidature.Id,
+                Statut = candidature.Statut,
+                DateChangement = DateTime.Now
+            });
+            await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
         ViewBag.Candidats = new SelectList(_context.Candidats, "Id", "Nom");
@@ -70,10 +114,32 @@ public class CandidatureController : Controller
     public async Task<IActionResult> Edit(int id, Candidature candidature)
     {
         if (id != candidature.Id) return NotFound();
+
+        var existingCandidature = await _context.Candidatures.FindAsync(id);
+        if (existingCandidature == null) return NotFound();
+
         if (ModelState.IsValid)
         {
-            _context.Candidatures.Update(candidature);
+            var oldStatut = existingCandidature.Statut;
+
+            existingCandidature.CandidatId = candidature.CandidatId;
+            existingCandidature.OffreId = candidature.OffreId;
+            existingCandidature.DateCandidature = candidature.DateCandidature;
+            existingCandidature.Statut = candidature.Statut;
+
             await _context.SaveChangesAsync();
+
+            if (!string.Equals(oldStatut, candidature.Statut, StringComparison.OrdinalIgnoreCase))
+            {
+                _context.CandidatureHistoriques.Add(new CandidatureHistorique
+                {
+                    CandidatureId = existingCandidature.Id,
+                    Statut = candidature.Statut,
+                    DateChangement = DateTime.Now
+                });
+                await _context.SaveChangesAsync();
+            }
+
             return RedirectToAction(nameof(Index));
         }
         ViewBag.Candidats = new SelectList(_context.Candidats, "Id", "Nom");
@@ -98,9 +164,74 @@ public class CandidatureController : Controller
         var candidature = await _context.Candidatures.FindAsync(id);
         if (candidature != null)
         {
+            var historiques = await _context.CandidatureHistoriques
+                .Where(h => h.CandidatureId == id)
+                .ToListAsync();
+
+            if (historiques.Count > 0)
+            {
+                _context.CandidatureHistoriques.RemoveRange(historiques);
+            }
+
             _context.Candidatures.Remove(candidature);
             await _context.SaveChangesAsync();
         }
         return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> ExportCsv(string? search, string? statut)
+    {
+        var query = _context.Candidatures
+            .Include(c => c.Candidat)
+            .Include(c => c.Offre)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(c =>
+                (c.Candidat != null && (
+                    c.Candidat.Nom.Contains(term) ||
+                    c.Candidat.Prenom.Contains(term) ||
+                    c.Candidat.Email.Contains(term))) ||
+                (c.Offre != null && c.Offre.Titre.Contains(term)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(statut))
+        {
+            query = query.Where(c => c.Statut == statut);
+        }
+
+        var rows = await query
+            .OrderByDescending(c => c.DateCandidature)
+            .ToListAsync();
+
+        var sb = new StringBuilder();
+        sb.AppendLine("Candidat,Email,Offre,DateCandidature,Statut");
+
+        foreach (var row in rows)
+        {
+            var candidat = $"{row.Candidat?.Prenom} {row.Candidat?.Nom}".Trim();
+            sb.AppendLine(string.Join(",",
+                EscapeCsv(candidat),
+                EscapeCsv(row.Candidat?.Email ?? string.Empty),
+                EscapeCsv(row.Offre?.Titre ?? string.Empty),
+                EscapeCsv(row.DateCandidature.ToString("yyyy-MM-dd")),
+                EscapeCsv(row.Statut)));
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(sb.ToString());
+        var fileName = $"candidatures-{DateTime.Now:yyyyMMdd-HHmm}.csv";
+        return File(bytes, "text/csv", fileName);
+    }
+
+    private static string EscapeCsv(string value)
+    {
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\n'))
+        {
+            return $"\"{value.Replace("\"", "\"\"")}\"";
+        }
+
+        return value;
     }
 }

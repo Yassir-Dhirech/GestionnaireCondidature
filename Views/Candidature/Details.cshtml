@@ -17,5 +17,27 @@
     <dd class="col-sm-9">@Model.Statut</dd>
 </dl>
 
+<h4 class="mt-4">Historique des statuts</h4>
+
+@if (Model.Historiques.Any())
+{
+    <ul class="timeline-list">
+        @foreach (var item in Model.Historiques)
+        {
+            <li class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div>
+                    <div class="timeline-status">@item.Statut</div>
+                    <div class="timeline-date">@item.DateChangement.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Aucun historique disponible.</p>
+}
+
 <a asp-action="Index" class="btn btn-secondary">Retour</a>
 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>

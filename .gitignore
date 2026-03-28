@@ -24,3 +24,6 @@ obj/
 
 # Local assistant metadata
 .claude/
+
+# Local assistant uploads
+uploads/

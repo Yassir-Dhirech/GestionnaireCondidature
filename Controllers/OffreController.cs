@@ -14,9 +14,35 @@ public class OffreController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search, string? statut)
     {
-        var offres = await _context.Offres.ToListAsync();
+        var query = _context.Offres.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(o =>
+                o.Titre.Contains(term) ||
+                o.Description.Contains(term) ||
+                o.Localisation.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(statut))
+        {
+            query = query.Where(o => o.Statut == statut);
+        }
+
+        ViewBag.Search = search;
+        ViewBag.Statut = statut;
+        ViewBag.Statuts = await _context.Offres
+            .Select(o => o.Statut)
+            .Distinct()
+            .OrderBy(s => s)
+            .ToListAsync();
+
+        var offres = await query
+            .OrderByDescending(o => o.DatePublication)
+            .ToListAsync();
         return View(offres);
     }
 

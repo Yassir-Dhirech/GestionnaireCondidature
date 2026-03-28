@@ -11,4 +11,6 @@ public class Candidature
 
     public int OffreId { get; set; }
     public Offre? Offre { get; set; }
+
+    public ICollection<CandidatureHistorique> Historiques { get; set; } = new List<CandidatureHistorique>();
 }

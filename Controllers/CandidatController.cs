@@ -8,16 +8,37 @@ namespace GestionCandidatures.Controllers;
 public class CandidatController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly IWebHostEnvironment _environment;
 
-    public CandidatController(ApplicationDbContext context)
+    public CandidatController(ApplicationDbContext context, IWebHostEnvironment environment)
     {
         _context = context;
+        _environment = environment;
     }
 
     // Liste
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search)
     {
-        var candidats = await _context.Candidats.ToListAsync();
+        var query = _context.Candidats.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(c =>
+                c.Nom.Contains(term) ||
+                c.Prenom.Contains(term) ||
+                c.Email.Contains(term) ||
+                c.Telephone.Contains(term) ||
+                c.Competences.Contains(term) ||
+                c.NiveauEtudes.Contains(term));
+        }
+
+        ViewBag.Search = search;
+
+        var candidats = await query
+            .OrderBy(c => c.Nom)
+            .ThenBy(c => c.Prenom)
+            .ToListAsync();
         return View(candidats);
     }
 
@@ -41,10 +62,20 @@ public class CandidatController : Controller
     // Créer - POST
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Candidat candidat)
+    public async Task<IActionResult> Create(Candidat candidat, IFormFile? cvFile)
     {
+        if (cvFile == null || cvFile.Length == 0)
+        {
+            ModelState.AddModelError("CV", "Le CV au format PDF est obligatoire.");
+        }
+        else if (!IsPdfFile(cvFile))
+        {
+            ModelState.AddModelError("CV", "Le fichier doit etre au format PDF.");
+        }
+
         if (ModelState.IsValid)
         {
+            candidat.CV = await SaveCvAsync(cvFile!);
             _context.Candidats.Add(candidat);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
@@ -63,15 +94,43 @@ public class CandidatController : Controller
     // Modifier - POST
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, Candidat candidat)
+    public async Task<IActionResult> Edit(int id, Candidat candidat, IFormFile? cvFile)
     {
         if (id != candidat.Id) return NotFound();
+
+        var existingCandidat = await _context.Candidats.FindAsync(id);
+        if (existingCandidat == null) return NotFound();
+
         if (ModelState.IsValid)
         {
-            _context.Candidats.Update(candidat);
+            existingCandidat.Nom = candidat.Nom;
+            existingCandidat.Prenom = candidat.Prenom;
+            existingCandidat.Email = candidat.Email;
+            existingCandidat.Telephone = candidat.Telephone;
+            existingCandidat.Competences = candidat.Competences;
+            existingCandidat.AnneesExperience = candidat.AnneesExperience;
+            existingCandidat.NiveauEtudes = candidat.NiveauEtudes;
+            existingCandidat.LinkedInUrl = candidat.LinkedInUrl;
+            existingCandidat.PortfolioUrl = candidat.PortfolioUrl;
+
+            if (cvFile != null && cvFile.Length > 0)
+            {
+                if (!IsPdfFile(cvFile))
+                {
+                    ModelState.AddModelError("CV", "Le fichier doit etre au format PDF.");
+                    candidat.CV = existingCandidat.CV;
+                    return View(candidat);
+                }
+
+                DeleteCvIfExists(existingCandidat.CV);
+                existingCandidat.CV = await SaveCvAsync(cvFile);
+            }
+
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        candidat.CV = existingCandidat.CV;
         return View(candidat);
     }
 
@@ -91,9 +150,46 @@ public class CandidatController : Controller
         var candidat = await _context.Candidats.FindAsync(id);
         if (candidat != null)
         {
+            DeleteCvIfExists(candidat.CV);
             _context.Candidats.Remove(candidat);
             await _context.SaveChangesAsync();
         }
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<string> SaveCvAsync(IFormFile cvFile)
+    {
+        var uploadsDirectory = Path.Combine(_environment.WebRootPath, "uploads", "cv");
+        Directory.CreateDirectory(uploadsDirectory);
+
+        var fileName = $"{Guid.NewGuid()}.pdf";
+        var filePath = Path.Combine(uploadsDirectory, fileName);
+
+        await using var stream = new FileStream(filePath, FileMode.Create);
+        await cvFile.CopyToAsync(stream);
+
+        return $"/uploads/cv/{fileName}";
+    }
+
+    private static bool IsPdfFile(IFormFile file)
+    {
+        var extension = Path.GetExtension(file.FileName);
+        return string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void DeleteCvIfExists(string? cvPath)
+    {
+        if (string.IsNullOrWhiteSpace(cvPath) || !cvPath.StartsWith('/'))
+        {
+            return;
+        }
+
+        var relativePath = cvPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+        var fullPath = Path.Combine(_environment.WebRootPath, relativePath);
+
+        if (System.IO.File.Exists(fullPath))
+        {
+            System.IO.File.Delete(fullPath);
+        }
     }
 }

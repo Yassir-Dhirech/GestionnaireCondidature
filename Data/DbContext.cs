@@ -13,4 +13,5 @@ public class ApplicationDbContext : DbContext
     public DbSet<Candidat> Candidats { get; set; }
     public DbSet<Offre> Offres { get; set; }
     public DbSet<Candidature> Candidatures { get; set; }
+    public DbSet<CandidatureHistorique> CandidatureHistoriques { get; set; }
 }

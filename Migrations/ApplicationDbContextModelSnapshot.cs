@@ -23,7 +23,14 @@ namespace GestionCandidatures.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("AnneesExperience")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("CV")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Competences")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -31,7 +38,19 @@ namespace GestionCandidatures.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("LinkedInUrl")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NiveauEtudes")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PortfolioUrl")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -74,6 +93,29 @@ namespace GestionCandidatures.Migrations
                     b.HasIndex("OffreId");
 
                     b.ToTable("Candidatures");
+                });
+
+            modelBuilder.Entity("GestionCandidatures.Models.CandidatureHistorique", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CandidatureId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DateChangement")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidatureId");
+
+                    b.ToTable("CandidatureHistoriques");
                 });
 
             modelBuilder.Entity("GestionCandidatures.Models.Offre", b =>
@@ -125,9 +167,25 @@ namespace GestionCandidatures.Migrations
                     b.Navigation("Offre");
                 });
 
+            modelBuilder.Entity("GestionCandidatures.Models.CandidatureHistorique", b =>
+                {
+                    b.HasOne("GestionCandidatures.Models.Candidature", "Candidature")
+                        .WithMany("Historiques")
+                        .HasForeignKey("CandidatureId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidature");
+                });
+
             modelBuilder.Entity("GestionCandidatures.Models.Candidat", b =>
                 {
                     b.Navigation("Candidatures");
+                });
+
+            modelBuilder.Entity("GestionCandidatures.Models.Candidature", b =>
+                {
+                    b.Navigation("Historiques");
                 });
 
             modelBuilder.Entity("GestionCandidatures.Models.Offre", b =>

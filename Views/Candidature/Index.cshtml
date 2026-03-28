@@ -5,7 +5,32 @@
 }
 
 <h2>Liste des candidatures</h2>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Nouvelle candidature</a>
+
+<div class="list-toolbar">
+    <form method="get" class="filter-form">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Rechercher candidat ou offre..." />
+        <select name="statut" class="form-select">
+            <option value="">Tous les statuts</option>
+            @foreach (var item in (IEnumerable<string>)ViewBag.Statuts)
+            {
+                if ((string?)ViewBag.Statut == item)
+                {
+                    <option value="@item" selected>@item</option>
+                }
+                else
+                {
+                    <option value="@item">@item</option>
+                }
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+    </form>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportCsv" asp-route-search="@ViewBag.Search" asp-route-statut="@ViewBag.Statut" class="btn btn-outline-secondary">Exporter CSV</a>
+        <a asp-action="Create" class="btn btn-primary">+ Nouvelle candidature</a>
+    </div>
+</div>
 
 <table class="table table-bordered table-hover">
     <thead class="table-dark">

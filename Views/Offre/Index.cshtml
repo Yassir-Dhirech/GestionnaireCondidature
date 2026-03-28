@@ -5,7 +5,29 @@
 }
 
 <h2>Liste des offres</h2>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Nouvelle offre</a>
+
+<div class="list-toolbar">
+    <form method="get" class="filter-form">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Rechercher une offre..." />
+        <select name="statut" class="form-select">
+            <option value="">Tous les statuts</option>
+            @foreach (var item in (IEnumerable<string>)ViewBag.Statuts)
+            {
+                if ((string?)ViewBag.Statut == item)
+                {
+                    <option value="@item" selected>@item</option>
+                }
+                else
+                {
+                    <option value="@item">@item</option>
+                }
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+    </form>
+    <a asp-action="Create" class="btn btn-primary">+ Nouvelle offre</a>
+</div>
 
 <table class="table table-bordered table-hover">
     <thead class="table-dark">

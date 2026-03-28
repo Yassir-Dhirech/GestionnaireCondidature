@@ -19,7 +19,12 @@ public static class DbInitializer
                     Prenom = "Yassine",
                     Email = "yassine.benali@example.com",
                     Telephone = "0612345678",
-                    CV = "Développeur .NET junior"
+                    CV = "",
+                    Competences = "ASP.NET Core, C#, SQL Server",
+                    AnneesExperience = 2,
+                    NiveauEtudes = "Master Informatique",
+                    LinkedInUrl = "https://www.linkedin.com/",
+                    PortfolioUrl = "https://github.com/"
                 },
                 new Candidat
                 {
@@ -27,7 +32,12 @@ public static class DbInitializer
                     Prenom = "Salma",
                     Email = "salma.mansouri@example.com",
                     Telephone = "0623456789",
-                    CV = "Ingénieure QA et tests automatisés"
+                    CV = "",
+                    Competences = "Tests automatises, Selenium, Postman",
+                    AnneesExperience = 3,
+                    NiveauEtudes = "Ingenieure Logiciel",
+                    LinkedInUrl = "https://www.linkedin.com/",
+                    PortfolioUrl = ""
                 },
                 new Candidat
                 {
@@ -35,7 +45,12 @@ public static class DbInitializer
                     Prenom = "Hicham",
                     Email = "hicham.elidrissi@example.com",
                     Telephone = "0634567890",
-                    CV = "Data analyst orienté BI"
+                    CV = "",
+                    Competences = "Power BI, Python, Analyse de donnees",
+                    AnneesExperience = 4,
+                    NiveauEtudes = "Master Data Science",
+                    LinkedInUrl = "https://www.linkedin.com/",
+                    PortfolioUrl = "https://github.com/"
                 }
             );
         }
@@ -103,6 +118,23 @@ public static class DbInitializer
                     }
                 );
 
+                context.SaveChanges();
+            }
+        }
+
+        if (!context.CandidatureHistoriques.Any())
+        {
+            var existingCandidatures = context.Candidatures.AsNoTracking().ToList();
+            if (existingCandidatures.Count > 0)
+            {
+                var historiques = existingCandidatures.Select(c => new CandidatureHistorique
+                {
+                    CandidatureId = c.Id,
+                    Statut = c.Statut,
+                    DateChangement = c.DateCandidature
+                });
+
+                context.CandidatureHistoriques.AddRange(historiques);
                 context.SaveChanges();
             }
         }

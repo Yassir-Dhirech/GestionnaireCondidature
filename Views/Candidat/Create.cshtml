@@ -6,7 +6,8 @@
 
 <h2>Nouveau candidat</h2>
 
-<form asp-action="Create" method="post">
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
     <div class="mb-3">
         <label asp-for="Nom" class="form-label"></label>
         <input asp-for="Nom" class="form-control" />
@@ -24,8 +25,29 @@
         <input asp-for="Telephone" class="form-control" />
     </div>
     <div class="mb-3">
-        <label asp-for="CV" class="form-label">CV (lien ou description)</label>
-        <textarea asp-for="CV" class="form-control" rows="3"></textarea>
+        <label asp-for="AnneesExperience" class="form-label">Années d'expérience</label>
+        <input asp-for="AnneesExperience" class="form-control" type="number" min="0" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="NiveauEtudes" class="form-label">Niveau d'études</label>
+        <input asp-for="NiveauEtudes" class="form-control" placeholder="Licence, Master, Ingénieur..." />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Competences" class="form-label">Compétences</label>
+        <textarea asp-for="Competences" class="form-control" rows="2" placeholder="Ex: ASP.NET Core, SQL, Docker"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="LinkedInUrl" class="form-label">Lien LinkedIn</label>
+        <input asp-for="LinkedInUrl" class="form-control" placeholder="https://www.linkedin.com/in/..." />
+    </div>
+    <div class="mb-3">
+        <label asp-for="PortfolioUrl" class="form-label">Portfolio / GitHub</label>
+        <input asp-for="PortfolioUrl" class="form-control" placeholder="https://..." />
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="cvFile">CV (PDF)</label>
+        <input id="cvFile" name="cvFile" type="file" class="form-control" accept=".pdf,application/pdf" />
+        <span asp-validation-for="CV" class="text-danger"></span>
     </div>
     <button type="submit" class="btn btn-primary">Enregistrer</button>
     <a asp-action="Index" class="btn btn-secondary">Annuler</a>

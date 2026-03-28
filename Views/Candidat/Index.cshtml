@@ -5,7 +5,15 @@
 }
 
 <h2>Liste des candidats</h2>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Nouveau candidat</a>
+
+<div class="list-toolbar">
+    <form method="get" class="filter-form">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Rechercher un candidat..." />
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+    </form>
+    <a asp-action="Create" class="btn btn-primary">+ Nouveau candidat</a>
+</div>
 
 <table class="table table-bordered table-hover">
     <thead class="table-dark">
@@ -13,6 +21,7 @@
         <th>Nom</th>
         <th>Prénom</th>
         <th>Email</th>
+        <th>Profil</th>
         <th>Téléphone</th>
         <th>Actions</th>
     </tr>
@@ -24,6 +33,20 @@
             <td>@candidat.Nom</td>
             <td>@candidat.Prenom</td>
             <td>@candidat.Email</td>
+            <td>
+                @if (!string.IsNullOrWhiteSpace(candidat.NiveauEtudes) || candidat.AnneesExperience.HasValue)
+                {
+                    <span>@candidat.NiveauEtudes</span>
+                    @if (candidat.AnneesExperience.HasValue)
+                    {
+                        <span> - @candidat.AnneesExperience an(s)</span>
+                    }
+                }
+                else
+                {
+                    <span>Non renseigné</span>
+                }
+            </td>
             <td>@candidat.Telephone</td>
             <td>
                 <a asp-action="Details" asp-route-id="@candidat.Id" class="btn btn-info btn-sm">Détails</a>

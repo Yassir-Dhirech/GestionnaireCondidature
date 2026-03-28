@@ -15,8 +15,48 @@
     <dd class="col-sm-9">@Model.Email</dd>
     <dt class="col-sm-3">Téléphone</dt>
     <dd class="col-sm-9">@Model.Telephone</dd>
+    <dt class="col-sm-3">Années d'expérience</dt>
+    <dd class="col-sm-9">@(Model.AnneesExperience?.ToString() ?? "Non renseigné")</dd>
+    <dt class="col-sm-3">Niveau d'études</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.NiveauEtudes) ? "Non renseigné" : Model.NiveauEtudes)</dd>
+    <dt class="col-sm-3">Compétences</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Competences) ? "Non renseigné" : Model.Competences)</dd>
+    <dt class="col-sm-3">LinkedIn</dt>
+    <dd class="col-sm-9">
+        @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+        {
+            <a href="@Model.LinkedInUrl" target="_blank" rel="noopener">Voir le profil</a>
+        }
+        else
+        {
+            <span>Non renseigné</span>
+        }
+    </dd>
+    <dt class="col-sm-3">Portfolio</dt>
+    <dd class="col-sm-9">
+        @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+        {
+            <a href="@Model.PortfolioUrl" target="_blank" rel="noopener">Voir le portfolio</a>
+        }
+        else
+        {
+            <span>Non renseigné</span>
+        }
+    </dd>
     <dt class="col-sm-3">CV</dt>
-    <dd class="col-sm-9">@Model.CV</dd>
+    <dd class="col-sm-9">
+        @if (!string.IsNullOrWhiteSpace(Model.CV) && Model.CV.StartsWith('/'))
+        {
+            <div class="cv-actions">
+                <a href="@Model.CV" target="_blank" rel="noopener">Voir le CV (PDF)</a>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#cvPreviewModal">Prévisualiser</button>
+            </div>
+        }
+        else
+        {
+            <span>Aucun CV importé</span>
+        }
+    </dd>
 </dl>
 
 <h4 class="mt-4">Candidatures soumises</h4>
@@ -42,3 +82,20 @@
 
 <a asp-action="Index" class="btn btn-secondary">Retour</a>
 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
+
+@if (!string.IsNullOrWhiteSpace(Model.CV) && Model.CV.StartsWith('/'))
+{
+    <div class="modal fade" id="cvPreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Prévisualisation du CV</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe src="@Model.CV" title="CV PDF" class="cv-preview-frame"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+}
