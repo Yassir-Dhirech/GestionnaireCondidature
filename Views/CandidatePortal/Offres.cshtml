@@ -1,0 +1,84 @@
+@model GestionCandidatures.Models.PagedListViewModel<GestionCandidatures.Models.Offre>
+
+@{
+    ViewData["Title"] = "Offres disponibles";
+    var appliedOfferIds = ViewBag.AppliedOfferIds as IEnumerable<int> ?? Enumerable.Empty<int>();
+    var appliedSet = appliedOfferIds.ToHashSet();
+}
+
+<h2>Offres disponibles</h2>
+
+<div class="list-toolbar">
+    <form method="get" class="filter-form">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Rechercher une offre..." />
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        <a asp-action="Offres" class="btn btn-outline-secondary">Réinitialiser</a>
+    </form>
+</div>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+    <tr>
+        <th>Titre</th>
+        <th>Localisation</th>
+        <th>Date publication</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var offre in Model.Items)
+    {
+        <tr>
+            <td>@offre.Titre</td>
+            <td>@offre.Localisation</td>
+            <td>@offre.DatePublication.ToShortDateString()</td>
+            <td>
+                @if (appliedSet.Contains(offre.Id))
+                {
+                    <span class="badge text-bg-success">Déjà postulé</span>
+                }
+                else
+                {
+                    <form asp-action="Postuler" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="offreId" value="@offre.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm">Postuler</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <span class="text-muted">Page @Model.Page sur @Model.TotalPages (@Model.TotalItems element(s))</span>
+    <nav aria-label="Pagination offres candidats">
+        <ul class="pagination mb-0">
+            <li class="page-item @(Model.HasPreviousPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-action="Offres"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-page="@(Model.Page - 1)">Precedent</a>
+            </li>
+
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                var pageNumber = i;
+                <li class="page-item @(pageNumber == Model.Page ? "active" : string.Empty)">
+                    <a class="page-link"
+                       asp-action="Offres"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+
+            <li class="page-item @(Model.HasNextPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-action="Offres"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-page="@(Model.Page + 1)">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>

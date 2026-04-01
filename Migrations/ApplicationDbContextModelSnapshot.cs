@@ -17,6 +17,31 @@ namespace GestionCandidatures.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.3");
 
+            modelBuilder.Entity("GestionCandidatures.Models.AdminAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("AdminAccounts");
+                });
+
             modelBuilder.Entity("GestionCandidatures.Models.Candidat", b =>
                 {
                     b.Property<int>("Id")
@@ -65,6 +90,37 @@ namespace GestionCandidatures.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Candidats");
+                });
+
+            modelBuilder.Entity("GestionCandidatures.Models.CandidateAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CandidatId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidatId")
+                        .IsUnique();
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("CandidateAccounts");
                 });
 
             modelBuilder.Entity("GestionCandidatures.Models.Candidature", b =>
@@ -146,6 +202,17 @@ namespace GestionCandidatures.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Offres");
+                });
+
+            modelBuilder.Entity("GestionCandidatures.Models.CandidateAccount", b =>
+                {
+                    b.HasOne("GestionCandidatures.Models.Candidat", "Candidat")
+                        .WithMany()
+                        .HasForeignKey("CandidatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidat");
                 });
 
             modelBuilder.Entity("GestionCandidatures.Models.Candidature", b =>

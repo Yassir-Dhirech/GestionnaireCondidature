@@ -1,11 +1,13 @@
 using GestionCandidatures.Data;
 using GestionCandidatures.Extensions;
 using GestionCandidatures.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GestionCandidatures.Controllers;
 
+[Authorize(Roles = AppRoles.Admin)]
 public class CandidatController : Controller
 {
     private readonly ApplicationDbContext _context;

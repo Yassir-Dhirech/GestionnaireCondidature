@@ -1,0 +1,31 @@
+@model IEnumerable<GestionCandidatures.Models.Candidature>
+
+@{
+    ViewData["Title"] = "Mes candidatures";
+}
+
+<h2>Mes candidatures</h2>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+    <tr>
+        <th>Offre</th>
+        <th>Date candidature</th>
+        <th>Statut</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var candidature in Model)
+    {
+        <tr>
+            <td>@candidature.Offre?.Titre</td>
+            <td>@candidature.DateCandidature.ToString("dd/MM/yyyy")</td>
+            <td><span class="badge badge-status-candidate">@candidature.Statut</span></td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<div class="candidate-actions-footer">
+    <a asp-action="Offres" class="btn btn-outline-secondary">Voir les offres</a>
+</div>

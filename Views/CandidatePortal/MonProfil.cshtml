@@ -1,0 +1,103 @@
+@model GestionCandidatures.Models.CandidateProfileViewModel
+
+@{
+    ViewData["Title"] = "Mon profil";
+}
+
+<div class="candidate-profile-page">
+    <div class="candidate-profile-card">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <h2 class="mb-1">Mon profil</h2>
+                <p class="text-muted mb-0">Mettez a jour vos informations personnelles et votre CV.</p>
+            </div>
+            <a asp-action="Offres" class="btn btn-outline-secondary">Retour aux offres</a>
+        </div>
+
+        <form asp-action="MonProfil" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Nom" class="form-label"></label>
+                    <input asp-for="Nom" class="form-control" />
+                    <span asp-validation-for="Nom" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Prenom" class="form-label"></label>
+                    <input asp-for="Prenom" class="form-control" />
+                    <span asp-validation-for="Prenom" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Telephone" class="form-label"></label>
+                    <input asp-for="Telephone" class="form-control" />
+                    <span asp-validation-for="Telephone" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="AnneesExperience" class="form-label"></label>
+                    <input asp-for="AnneesExperience" class="form-control" type="number" min="0" />
+                    <span asp-validation-for="AnneesExperience" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="NiveauEtudes" class="form-label"></label>
+                    <input asp-for="NiveauEtudes" class="form-control" />
+                    <span asp-validation-for="NiveauEtudes" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Competences" class="form-label"></label>
+                    <textarea asp-for="Competences" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Competences" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="LinkedInUrl" class="form-label"></label>
+                    <input asp-for="LinkedInUrl" class="form-control" />
+                    <span asp-validation-for="LinkedInUrl" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="PortfolioUrl" class="form-label"></label>
+                    <input asp-for="PortfolioUrl" class="form-control" />
+                    <span asp-validation-for="PortfolioUrl" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="CvFile" class="form-label"></label>
+                    <input asp-for="CvFile" type="file" class="form-control" accept=".pdf,application/pdf" />
+                    <span asp-validation-for="CvFile" class="text-danger"></span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.CurrentCvPath))
+                    {
+                        <div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
+                            <span class="text-muted">CV actuel :</span>
+                            <a href="@Model.CurrentCvPath" target="_blank" rel="noopener">Voir le CV</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @Html.AntiForgeryToken()
+
+            <div class="mt-4 d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a asp-action="Offres" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

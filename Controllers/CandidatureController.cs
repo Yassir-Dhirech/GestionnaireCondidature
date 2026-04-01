@@ -1,6 +1,7 @@
 using GestionCandidatures.Data;
 using GestionCandidatures.Extensions;
 using GestionCandidatures.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ using System.Text;
 
 namespace GestionCandidatures.Controllers;
 
+[Authorize(Roles = AppRoles.Admin)]
 public class CandidatureController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -201,6 +203,34 @@ public class CandidatureController : Controller
             this.SetToastWarning("Candidature introuvable.");
         }
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateStatut(int id, string newStatut)
+    {
+        var candidature = await _context.Candidatures.FindAsync(id);
+        if (candidature == null)
+        {
+            return Json(new { success = false, message = "Candidature introuvable." });
+        }
+
+        var oldStatut = candidature.Statut;
+        candidature.Statut = newStatut;
+        await _context.SaveChangesAsync();
+
+        // Créer l'historique si le statut a changé
+        if (!string.Equals(oldStatut, newStatut, StringComparison.OrdinalIgnoreCase))
+        {
+            _context.CandidatureHistoriques.Add(new CandidatureHistorique
+            {
+                CandidatureId = id,
+                Statut = newStatut,
+                DateChangement = DateTime.Now
+            });
+            await _context.SaveChangesAsync();
+        }
+
+        return Json(new { success = true, message = "Statut mis à jour avec succès.", newStatut });
     }
 
     public async Task<IActionResult> ExportCsv(string? search, string? statut)

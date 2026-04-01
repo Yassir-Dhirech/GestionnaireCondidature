@@ -130,6 +130,56 @@ body {
   flex: 1;
 }
 
+.auth-main-content {
+  margin-left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.auth-card {
+  width: min(100%, 560px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.08);
+  padding: 28px;
+}
+
+.auth-card h2 {
+  margin-top: 0;
+}
+
+.auth-card form {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.auth-card .alert {
+  margin-bottom: 0;
+}
+
+.candidate-profile-page {
+  display: flex;
+  justify-content: center;
+}
+
+.candidate-profile-card {
+  width: min(100%, 980px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.06);
+  padding: 28px;
+}
+
+.candidate-profile-card form {
+  margin: 0;
+}
+
 .dashboard-header {
   margin-bottom: 18px;
 }
@@ -261,6 +311,12 @@ h1, h2, h3 {
 .form-select:focus {
   border-color: #93c5fd;
   box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+}
+
+.quick-status-change {
+  font-size: 0.875rem;
+  padding: 0.35rem 0.5rem;
+  min-width: 140px;
 }
 
 .badge-attente {
@@ -473,6 +529,108 @@ h1, h2, h3 {
   flex-wrap: wrap;
 }
 
+.candidate-status-badge,
+.badge-status-candidate {
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.candidate-status-badge {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-status-candidate {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.candidate-actions-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.candidate-actions-footer .btn {
+  min-width: 160px;
+}
+
+.candidate-offers-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.candidate-offers-header h2 {
+  margin: 0;
+}
+
+.candidate-offers-subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.candidate-offers-toolbar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.candidate-offers-table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.candidate-offers-table {
+  margin-bottom: 0;
+  border: 0;
+}
+
+.candidate-offers-table thead th {
+  background: #f8fafc;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.candidate-offers-table tbody td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.candidate-offers-actions-cell {
+  width: 170px;
+  text-align: center;
+}
+
+.candidate-offers-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+}
+
+.candidate-offers-actions .btn {
+  min-width: 96px;
+}
+
+.candidate-offers-actions .badge {
+  font-size: 0.76rem;
+  padding: 6px 9px;
+}
+
+.candidate-offers-pagination {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
 .cv-preview-frame {
   width: 100%;
   height: 75vh;
@@ -505,6 +663,15 @@ h1, h2, h3 {
     padding: 16px;
   }
 
+  .auth-main-content {
+    min-height: calc(100vh - 56px - 44px);
+    align-items: flex-start;
+  }
+
+  .auth-card {
+    padding: 20px;
+  }
+
   .main-content form {
     padding: 14px;
   }
@@ -512,5 +679,19 @@ h1, h2, h3 {
   .filter-form .form-control,
   .filter-form .form-select {
     min-width: 100%;
+  }
+
+  .candidate-actions-footer .btn {
+    width: 100%;
+  }
+
+  .candidate-offers-actions-cell {
+    width: auto;
+  }
+
+  .candidate-offers-pagination {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
   }
 }

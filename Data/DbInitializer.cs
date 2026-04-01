@@ -1,4 +1,5 @@
 using GestionCandidatures.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GestionCandidatures.Data;
@@ -138,5 +139,43 @@ public static class DbInitializer
                 context.SaveChanges();
             }
         }
+
+        SeedRoleAccounts(context);
+    }
+
+    private static void SeedRoleAccounts(ApplicationDbContext context)
+    {
+        const string adminEmail = "admin@gestioncandidatures.ma";
+        const string adminPassword = "Admin@123";
+        const string candidatePassword = "Candidate@123";
+
+        if (!context.AdminAccounts.Any())
+        {
+            var adminHasher = new PasswordHasher<AdminAccount>();
+            var admin = new AdminAccount
+            {
+                Email = adminEmail
+            };
+            admin.PasswordHash = adminHasher.HashPassword(admin, adminPassword);
+            context.AdminAccounts.Add(admin);
+        }
+
+        if (!context.CandidateAccounts.Any())
+        {
+            var candidat = context.Candidats.OrderBy(c => c.Id).FirstOrDefault();
+            if (candidat != null)
+            {
+                var candidateHasher = new PasswordHasher<CandidateAccount>();
+                var account = new CandidateAccount
+                {
+                    Email = candidat.Email.Trim().ToLowerInvariant(),
+                    CandidatId = candidat.Id
+                };
+                account.PasswordHash = candidateHasher.HashPassword(account, candidatePassword);
+                context.CandidateAccounts.Add(account);
+            }
+        }
+
+        context.SaveChanges();
     }
 }

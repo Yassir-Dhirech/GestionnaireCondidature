@@ -12,36 +12,82 @@
 <body>
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var isCandidate = User.IsInRole("Candidate");
+    var isAuthPage = currentController == "Auth" || currentController == "CandidateAccount";
+    var displayName = User.Identity?.Name;
 }
 
 <!-- TOPBAR -->
 <header class="topbar">
     <div class="topbar-brand">GestionCandidatures</div>
-    <div class="topbar-right">Administrateur</div>
+    <div class="topbar-right">
+        @if (isAuthenticated)
+        {
+            <span class="me-2">@displayName</span>
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Deconnexion</button>
+            </form>
+        }
+        else
+        {
+            <a asp-controller="Auth" asp-action="Login" class="btn btn-sm btn-outline-secondary me-2">Connexion</a>
+            <a asp-controller="CandidateAccount" asp-action="Register" class="btn btn-sm btn-primary">Inscription candidat</a>
+        }
+    </div>
 </header>
 
 <!-- LAYOUT PRINCIPAL -->
 <div class="app-body">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <div class="sidebar-section">Menu</div>
-        <a class="sidebar-item @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
-            <span class="sidebar-dot"></span> Accueil
-        </a>
-        <a class="sidebar-item @(currentController == "Candidat" ? "active" : "")" asp-controller="Candidat" asp-action="Index">
-            <span class="sidebar-dot green"></span> Candidats
-        </a>
-        <a class="sidebar-item @(currentController == "Offre" ? "active" : "")" asp-controller="Offre" asp-action="Index">
-            <span class="sidebar-dot orange"></span> Offres
-        </a>
-        <a class="sidebar-item @(currentController == "Candidature" ? "active" : "")" asp-controller="Candidature" asp-action="Index">
-            <span class="sidebar-dot blue"></span> Candidatures
-        </a>
-    </aside>
+    @if (!isAuthPage)
+    {
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-section">Menu</div>
+            @if (!isAuthenticated)
+            {
+                <a class="sidebar-item @(currentController == "Auth" ? "active" : "")" asp-controller="Auth" asp-action="Login">
+                    <span class="sidebar-dot"></span> Connexion
+                </a>
+                <a class="sidebar-item @(currentController == "CandidateAccount" ? "active" : "")" asp-controller="CandidateAccount" asp-action="Register">
+                    <span class="sidebar-dot blue"></span> Inscription candidat
+                </a>
+            }
+            else if (isCandidate)
+            {
+                <a class="sidebar-item @(currentController == "CandidatePortal" ? "active" : "")" asp-controller="CandidatePortal" asp-action="Offres">
+                    <span class="sidebar-dot blue"></span> Offres disponibles
+                </a>
+                <a class="sidebar-item @(currentController == "CandidatePortal" ? "active" : "")" asp-controller="CandidatePortal" asp-action="MonProfil">
+                    <span class="sidebar-dot green"></span> Mon profil
+                </a>
+                <a class="sidebar-item @(currentController == "CandidatePortal" ? "active" : "")" asp-controller="CandidatePortal" asp-action="MesCandidatures">
+                    <span class="sidebar-dot blue"></span> Mes candidatures
+                </a>
+            }
+            else if (isAdmin)
+            {
+                <a class="sidebar-item @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                    <span class="sidebar-dot"></span> Accueil Admin
+                </a>
+                <a class="sidebar-item @(currentController == "Candidat" ? "active" : "")" asp-controller="Candidat" asp-action="Index">
+                    <span class="sidebar-dot green"></span> Candidats
+                </a>
+                <a class="sidebar-item @(currentController == "Offre" ? "active" : "")" asp-controller="Offre" asp-action="Index">
+                    <span class="sidebar-dot orange"></span> Offres
+                </a>
+                <a class="sidebar-item @(currentController == "Candidature" ? "active" : "")" asp-controller="Candidature" asp-action="Index">
+                    <span class="sidebar-dot blue"></span> Candidatures
+                </a>
+            }
+        </aside>
+    }
 
     <!-- CONTENU PRINCIPAL -->
-    <main class="main-content">
+    <main class="main-content @(isAuthPage ? "auth-main-content" : "")">
         @RenderBody()
     </main>
 

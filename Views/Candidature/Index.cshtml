@@ -49,10 +49,23 @@
             <td>@c.Candidat?.Nom @c.Candidat?.Prenom</td>
             <td>@c.Offre?.Titre</td>
             <td>@c.DateCandidature.ToShortDateString()</td>
-            <td>@c.Statut</td>
+            <td>
+                <select class="form-select form-select-sm quick-status-change" data-candidature-id="@c.Id">
+                    @foreach (var statut in (IEnumerable<string>)ViewBag.Statuts)
+                    {
+                        if (statut == c.Statut)
+                        {
+                            <option value="@statut" selected>@statut</option>
+                        }
+                        else
+                        {
+                            <option value="@statut">@statut</option>
+                        }
+                    }
+                </select>
+            </td>
             <td>
                 <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-info btn-sm">Détails</a>
-                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-warning btn-sm">Modifier</a>
                 <button type="button"
                         class="btn btn-danger btn-sm js-delete-candidature"
                         data-bs-toggle="modal"
@@ -143,6 +156,45 @@
                     if (candidatureLabelNode) {
                         candidatureLabelNode.textContent = label;
                     }
+                });
+            });
+
+            // Gestion du changement de statut rapide
+            const statusSelects = document.querySelectorAll('.quick-status-change');
+            statusSelects.forEach(function (select) {
+                select.addEventListener('change', function () {
+                    const candidatureId = this.getAttribute('data-candidature-id');
+                    const newStatut = this.value;
+                    const currentSelect = this;
+
+                    // Appel Ajax pour mettre à jour le statut
+                    fetch('@Url.Action("UpdateStatut")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRF-TOKEN': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                        },
+                        body: new URLSearchParams({
+                            'id': candidatureId,
+                            'newStatut': newStatut
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Afficher une toast de succès
+                            const toastHtml = '<div class="toast-success">' + data.message + '</div>';
+                            console.log('Statut mis à jour:', data.message);
+                        } else {
+                            // Reverter le select en cas d'erreur
+                            const previousOption = currentSelect.querySelector('option:not([value="' + newStatut + '"])');
+                            alert('Erreur: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        alert('Une erreur est survenue lors de la mise à jour.');
+                    });
                 });
             });
         });
